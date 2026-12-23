@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Warung Desa Segar - Belanja & Layanan Digital</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+
+    /* Latar belakang khas toko / warung (pola hangat & ringan) */
+    body {
+      margin: 0;
+      padding: 16px 12px 90px;
+      color: #333;
+      background-color: #fdf6e9;
+      background-image:
+        radial-gradient(rgba(230, 126, 34, 0.12) 1.5px, transparent 1.5px),
+        radial-gradient(rgba(211, 84, 0, 0.08) 1.5px, #fdf6e9 1.5px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+    }
+
+    .container { max-width: 560px; margin: auto; }
+
+    /* Header ala kanopi (awning) toko kelontong */
+    header {
+      background: #e67e22;
+      color: #fff;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(211, 84, 0, 0.25);
+    }
+    .awning {
+      height: 18px;
+      background: repeating-linear-gradient(
+        90deg,
+        #d35400 0px,
+        #d35400 22px,
+        #fff5e4 22px,
+        #fff5e4 44px
+      );
+      border-bottom: 3px solid #a04000;
+    }
+    .header-content {
+      padding: 18px 16px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 6px; font-size: 23px; letter-spacing: 0.3px; }
+    header p { margin: 0; font-size: 13px; opacity: 0.95; }
+
+    /* Navigasi Tab Utama */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      padding: 10px 6px;
+      border: 2px solid #e67e22;
+      background: #fff;
+      color: #d35400;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.aktif {
+      background: #d35400;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(211, 84, 0, 0.3);
+    }
+
+    .panel { display: none; }
+    .panel.aktif { display: block; }
+
+    /* Filter Produk */
+    .filter {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      justify-content: center;
+    }
+    .filter button {
+      padding: 7px 14px;
+      border: 1px solid #e67e22;
+      background: #fff;
+      color: #d35400;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 12px;
+    }
+    .filter button.aktif {
+      background: #e67e22;
+      color: #fff;
+    }
+
+    /* Kartu Produk & Layanan */
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      border-left: 5px solid #e67e22;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .info h3 { margin: 0 0 4px; font-size: 16px; color: #2c3e50; }
+    .info p { margin: 0 0 6px; font-size: 13px; color: #666; }
+    .harga { font-weight: bold; color: #d35400; font-size: 15px; }
+
+    .aksi { display: flex; align-items: center; gap: 8px; }
+    .btn-qty {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 8px;
+      background: #e67e22;
+      color: #fff;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-qty.kurang { background: #e0e0e0; color: #333; }
+    .qty-angka { min-width: 20px; text-align: center; font-weight: bold; }
+
+    /* Box Form (Keranjang, Pulsa, Bank/E-Wallet) */
+    .box {
+      background: #fff;
+      border-radius: 12px;
+      padding: 18px;
+      margin-top: 14px;
+      border: 2px solid #e67e22;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.07);
+    }
+    .box.hijau { border-color: #25D366; }
+    .box h2 { margin: 0 0 12px; font-size: 18px; color: #d35400; }
+    .box.hijau h2 { color: #16a34a; }
+
+    label { display: block; font-size: 13px; font-weight: bold; margin: 10px 0 4px; color: #444; }
+    input[type="text"], input[type="tel"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    .nominal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .nominal-btn {
+      padding: 10px;
+      border: 1px solid #e67e22;
+      background: #fffaf3;
+      color: #b45309;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .nominal-btn.aktif {
+      background: #e67e22;
+      color: #fff;
+    }
+
+    #ringkasan-pesanan { font-size: 14px; color: #444; margin-bottom: 10px; line-height: 1.6; }
+    .total { font-size: 18px; font-weight: bold; margin-bottom: 12px; color: #222; }
+
+    .btn-wa {
+      width: 100%;
+      padding: 12px;
+      background: #25D366;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .btn-wa:hover { background: #1ebe57; }
+    .btn-wa:disabled { background: #b5e7c7; cursor: not-allowed; }
+
+    /* Floating Button & Box Chat CS */
+    .cs-fab {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      cursor: pointer;
+      z-index: 999;
+    }
+    .cs-popup {
+      position: fixed;
+      right: 18px;
+      bottom: 72px;
+      width: 300px;
+      max-width: calc(100vw - 36px);
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+      border: 2px solid #16a34a;
+      display: none;
+      overflow: hidden;
+      z-index: 999;
+    }
+    .cs-popup.buka { display: block; }
+    .cs-header {
+      background: #16a34a;
+      color: #fff;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+    }
+    .cs-header button {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .cs-body { padding: 12px; font-size: 13px; }
+    .cs-quick {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 8px 0 10px;
+    }
+    .cs-quick button {
+      text-align: left;
+      padding: 8px 10px;
+      border: 1px solid #bbf7d0;
+      background: #f0fdf4;
+      color: #166534;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    footer { text-align: center; font-size: 12px; color: #7c6f5b; margin-top: 24px; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="awning"></div>
+      <div class="header-content">
+        <h1>🥚 Warung Desa Segar</h1>
+        <p>Telur, Sembako, Pulsa & Top Up Bank / E-Wallet • Siap Antar & Bisa COD</p>
+      </div>
+    </header>
+
+    <!-- Navigasi Menu Utama -->
+    <div class="tabs">
+      <button class="tab-btn aktif" onclick="gantiTab('belanja', this)">🛒 Belanja</button>
+      <button class="tab-btn" onclick="gantiTab('pulsa', this)">📱 Isi Pulsa</button>
+      <button class="tab-btn" onclick="gantiTab('topup', this)">💳 Bank & Saldo</button>
+    </div>
+
+    <!-- PANEL 1: BELANJA TOKO -->
+    <div id="tab-belanja" class="panel aktif">
+      <div class="filter">
+        <button class="aktif" onclick="setFilter('semua', this)">Semua</button>
+        <button onclick="setFilter('telur', this)">Telur</button>
+        <button onclick="setFilter('sembako', this)">Sembako</button>
+        <button onclick="setFilter('lainnya', this)">Gas & Galon</button>
+      </div>
+
+      <div id="daftar-produk"></div>
+
+      <div class="box hijau">
+        <h2>🛒 Ringkasan Pesanan</h2>
+        <div id="ringkasan-pesanan">Belum ada barang yang dipilih.</div>
+        <div class="total">Total: Rp <span id="total-harga">0</span></div>
+
+        <input type="text" id="nama-pembeli" placeholder="Nama Anda (contoh: Ibu Siti)">
+        <input type="text" id="alamat-pembeli" placeholder="Alamat / RT / Patokan Rumah" style="margin-top:8px;">
+
+        <button class="btn-wa" id="btn-kirim-wa" onclick="kirimWhatsApp()" disabled>
+          Kirim Pesanan ke WhatsApp
+        </button>
+      </div>
+    </div>
+
+    <!-- PANEL 2: ISI PULSA & PAKET DATA -->
+    <div id="tab-pulsa" class="panel">
+      <div class="box">
+        <h2>📱 Isi Pulsa & Paket Data</h2>
+        <label for="pulsa-jenis">Pilih Layanan</label>
+        <select id="pulsa-jenis">
+          <option value="Pulsa Reguler">Pulsa Reguler</option>
+          <option value="Paket Data Internet">Paket Data Internet</option>
+          <option value="Token Listrik PLN">Token Listrik PLN</option>
+        </select>
+
+        <label for="pulsa-nomor">Nomor HP / ID Meter PLN</label>
+        <input type="tel" id="pulsa-nomor" placeholder="Contoh: 081234567890">
+
+        <label>Pilih Nominal</label>
+        <div class="nominal-grid" id="grid-nominal-pulsa">
+          <button type="button" class="nominal-btn" onclick="pilihNominalPulsa(10000, this)">Rp 10.000</button>
+          <button type="button" class="nominal-btn" onclick="pilihNominalPulsa(25000, this)">Rp 25.000</button>
+          <button type="button" class="nominal-btn" onclick="pilihNominalPulsa(50000, this)">Rp 50.000</button>
+          <button type="button" class="nominal-btn" onclick="pilihNominalPulsa(100000, this)">Rp 100.000</button>
+        </div>
+
+        <button class="btn-wa" onclick="kirimPulsaWA()">Order Pulsa via WhatsApp</button>
+      </div>
+    </div>
+
+    <!-- PANEL 3: ISI SALDO BANK & E-WALLET -->
+    <div id="tab-topup" class="panel">
+      <div class="box">
+        <h2>💳 Isi Saldo Bank & Aplikasi Digital</h2>
+        <label for="topup-tujuan">Pilih Bank / Dompet Digital</label>
+        <select id="topup-tujuan">
+          <optgroup label="Dompet Digital (E-Wallet)">
+            <option value="DANA">DANA</option>
+            <option value="OVO">OVO</option>
+            <option value="GoPay">GoPay</option>
+            <option value="ShopeePay">ShopeePay</option>
+          </optgroup>
+          <optgroup label="Transfer Bank">
+            <option value="Bank BRI">Bank BRI</option>
+            <option value="Bank BNI">Bank BNI</option>
+            <option value="Bank Mandiri">Bank Mandiri</option>
+            <option value="Bank BCA">Bank BCA</option>
+          </optgroup>
+        </select>
+
+        <label for="topup-nomor">Nomor HP / Nomor Rekening Tujuan</label>
+        <input type="text" id="topup-nomor" placeholder="Masukkan nomor tujuan">
+
+        <label for="topup-nama">Nama Pemilik Akun / Rekening</label>
+        <input type="text" id="topup-nama" placeholder="Contoh: Muhammad Rijaya">
+
+        <label for="topup-nominal">Nominal Isi Saldo (Rp)</label>
+        <input type="number" id="topup-nominal" placeholder="Contoh: 100000" min="10000">
+
+        <button class="btn-wa" onclick="kirimTopupWA()">Kirim Permintaan Top Up via WA</button>
+      </div>
+    </div>
+
+    <footer>
+      &copy; 2026 Warung Desa Segar • Melayani dengan Ramah
+    </footer>
+  </div>
+
+  <!-- Tombol Chat CS Melayang -->
+  <button class="cs-fab" onclick="toggleCS()">💬 Chat CS</button>
+
+  <!-- Popup Kotak Chat CS -->
+  <div class="cs-popup" id="cs-popup">
+    <div class="cs-header">
+      <span>CS Warung Desa Segar</span>
+      <button onclick="toggleCS()">&times;</button>
+    </div>
+    <div class="cs-body">
+      <p style="margin:0 0 6px;">Halo! Ada yang bisa kami bantu? Pilih pertanyaan cepat atau ketik pesan:</p>
+      <div class="cs-quick">
+        <button onclick="kirimCS('Halo CS, jam buka toko dan jam antar sampai jam berapa?')">⏰ Jam buka & pengantaran</button>
+        <button onclick="kirimCS('Halo CS, apakah gratis ongkir ke alamat saya?')">🛵 Cek ongkir ke desa saya</button>
+        <button onclick="kirimCS('Halo CS, saya mau tanya stok telur hari ini.')">🥚 Tanya stok telur hari ini</button>
+      </div>
+      <textarea id="cs-pesan" rows="2" placeholder="Tulis pesan untuk admin..."></textarea>
+      <button class="btn-wa" style="margin-top:8px; padding:10px; font-size:14px;" onclick="kirimCSManual()">
+        Kirim ke CS (WhatsApp)
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // 1. GANTI NOMOR WA ADMIN DI SINI (pakai awalan 62, tanpa angka 0 di depan)
+    const NOMOR_WA = "6282150453716";
+
+    // 2. DAFTAR BARANG TOKO
+    const produkList = [
+      { id: 1, kategori: "telur", nama: "Telur Ayam 1 Kg", ket: "Isi ±16 butir segar", harga: 28000 },
+      { id: 2, kategori: "telur", nama: "Telur Ayam 1 Rak", ket: "Isi 30 butir (lebih hemat)", harga: 52000 },
+      { id: 3, kategori: "sembako", nama: "Beras Lokal 5 Kg", ket: "Pulen & bersih", harga: 68000 },
+      { id: 4, kategori: "sembako", nama: "Minyak Goreng 1 L", ket: "Kemasan pouch", harga: 17500 },
+      { id: 5, kategori: "sembako", nama: "Gula Pasir 1 Kg", ket: "Kualitas baik", harga: 18000 },
+      { id: 6, kategori: "lainnya", nama: "Gas LPG 3 Kg", ket: "Tukar tabung kosong", harga: 22000 },
+      { id: 7, kategori: "lainnya", nama: "Air Galon Isi Ulang", ket: "Segar & higienis", harga: 6000 }
+    ];
+
+    let keranjang = {};
+    let filterAktif = "semua";
+    let nominalPulsa = 0;
+
+    function formatRupiah(angka) {
+      return Number(angka).toLocaleString("id-ID");
+    }
+
+    // Navigasi Tab Utama
+    function gantiTab(namaTab, tombol) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("aktif"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("aktif"));
+      tombol.classList.add("aktif");
+      document.getElementById("tab-" + namaTab).classList.add("aktif");
+    }
+
+    // Produk & Keranjang
+    function tampilkanProduk() {
+      const wadah = document.getElementById("daftar-produk");
+      wadah.innerHTML = "";
+      produkList
+        .filter(p => filterAktif === "semua" || p.kategori === filterAktif)
+        .forEach(p => {
+          const jumlah = keranjang[p.id] || 0;
+          wadah.innerHTML += `
+            <div class="card">
+              <div class="info">
+                <h3>${p.nama}</h3>
+                <p>${p.ket}</p>
+                <div class="harga">Rp ${formatRupiah(p.harga)}</div>
+              </div>
+              <div class="aksi">
+                <button class="btn-qty kurang" onclick="ubahJumlah(${p.id}, -1)">-</button>
+                <span class="qty-angka">${jumlah}</span>
+                <button class="btn-qty" onclick="ubahJumlah(${p.id}, 1)">+</button>
+              </div>
+            </div>
+          `;
+        });
+    }
+
+    function setFilter(kategori, tombol) {
+      filterAktif = kategori;
+      document.querySelectorAll(".filter button").forEach(b => b.classList.remove("aktif"));
+      tombol.classList.add("aktif");
+      tampilkanProduk();
+    }
+
+    function ubahJumlah(id, delta) {
+      const baru = (keranjang[id] || 0) + delta;
+      if (baru <= 0) delete keranjang[id];
+      else keranjang[id] = baru;
+      tampilkanProduk();
+      updateRingkasan();
+    }
+
+    function updateRingkasan() {
+      const ringkasan = document.getElementById("ringkasan-pesanan");
+      const totalEl = document.getElementById("total-harga");
+      const btnWa = document.getElementById("btn-kirim-wa");
+      let html = "", total = 0;
+
+      for (const id in keranjang) {
+        const produk = produkList.find(p => p.id == id);
+        const qty = keranjang[id];
+        const subtotal = produk.harga * qty;
+        total += subtotal;
+        html += `• ${produk.nama} (${qty}x) = Rp ${formatRupiah(subtotal)}<br>`;
+      }
+
+      if (total === 0) {
+        ringkasan.innerHTML = "Belum ada barang yang dipilih.";
+        btnWa.disabled = true;
+      } else {
+        ringkasan.innerHTML = html;
+        btnWa.disabled = false;
+      }
+      totalEl.textContent = formatRupiah(total);
+    }
+
+    function kirimWhatsApp() {
+      const nama = document.getElementById("nama-pembeli").value.trim() || "-";
+      const alamat = document.getElementById("alamat-pembeli").value.trim() || "-";
+      let pesan = "Halo, saya mau pesan:\n", total = 0;
+
+      for (const id in keranjang) {
+        const produk = produkList.find(p => p.id == id);
+        const qty = keranjang[id];
+        const subtotal = produk.harga * qty;
+        total += subtotal;
+        pesan += `- ${produk.nama} (${qty}x) : Rp ${formatRupiah(subtotal)}\n`;
+      }
+      pesan += `\nTotal: Rp ${formatRupiah(total)}\nNama: ${nama}\nAlamat: ${alamat}\nPembayaran: COD`;
+      window.open(`https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(pesan)}`, "_blank");
+    }
+
+    // Pulsa & Paket Data
+    function pilihNominalPulsa(nilai, tombol) {
+      nominalPulsa = nilai;
+      document.querySelectorAll("#grid-nominal-pulsa .nominal-btn").forEach(b => b.classList.remove("aktif"));
+      tombol.classList.add("aktif");
+    }
+
+    function kirimPulsaWA() {
+      const jenis = document.getElementById("pulsa-jenis").value;
+      const nomor = document.getElementById("pulsa-nomor").value.trim();
+      if (!nomor || nominalPulsa === 0) {
+        alert("Mohon isi nomor tujuan dan pilih nominal dulu ya.");
+        return;
+      }
+      const pesan = `Halo, saya mau order:\nLayanan: ${jenis}\nNomor Tujuan: ${nomor}\nNominal: Rp ${formatRupiah(nominalPulsa)}`;
+      window.open(`https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(pesan)}`, "_blank");
+    }
+
+    // Top Up Bank & E-Wallet
+    function kirimTopupWA() {
+      const tujuan = document.getElementById("topup-tujuan").value;
+      const nomor = document.getElementById("topup-nomor").value.trim();
+      const nama = document.getElementById("topup-nama").value.trim() || "-";
+      const nominal = document.getElementById("topup-nominal").value.trim();
+      if (!nomor || !nominal) {
+        alert("Mohon lengkapi nomor tujuan dan nominal isi saldo.");
+        return;
+      }
+      const pesan = `Halo, saya mau isi saldo:\nTujuan: ${tujuan}\nNo. HP/Rekening: ${nomor}\nAtas Nama: ${nama}\nNominal: Rp ${formatRupiah(nominal)}`;
+      window.open(`https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(pesan)}`, "_blank");
+    }
+
+    // Chat CS
+    function toggleCS() {
+      document.getElementById("cs-popup").classList.toggle("buka");
+    }
+    function kirimCS(teks) {
+      window.open(`https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(teks)}`, "_blank");
+    }
+    function kirimCSManual() {
+      const teks = document.getElementById("cs-pesan").value.trim();
+      if (!teks) {
+        alert("Tulis pesan terlebih dahulu ya.");
+        return;
+      }
+      kirimCS("Halo CS Warung Desa Segar, " + teks);
+    }
+
+    // Init
+    tampilkanProduk();
+  </script>
+</body>
+</html>
